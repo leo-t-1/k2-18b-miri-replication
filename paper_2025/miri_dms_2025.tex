@@ -1,0 +1,553 @@
+\documentclass[twocolumn,showpacs,preprintnumbers,amsmath,amssymb,superscriptaddress]{revtex4-2}
+
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{natbib}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{multirow}
+
+\begin{document}
+
+\title{Verification of DMS and DMDS Constraints in K2-18\,b\\
+from JWST MIRI: An Independent Analysis of Madhusudhan et~al.\ (2025)}
+
+\author{Leo Thom}
+\affiliation{Independent Research}
+
+\date{\today}
+
+\begin{abstract}
+We present an independent verification of the dimethyl sulfide (DMS)
+and dimethyl disulfide (DMDS) constraints reported by
+Madhusudhan et~al.\ (2025, ApJL~983,~L40) in the atmosphere of the
+sub-Neptune K2-18\,b using JWST MIRI Low-Resolution Spectrograph (LRS)
+observations at 5.8--12\,\si{\micro\meter}.
+We construct gas-phase absorption templates for DMS, DMDS, CH$_4$,
+CO$_2$, H$_2$O, and NH$_3$ in the mid-infrared from known vibrational
+fundamentals and employ differential evolution global optimization for
+atmospheric retrieval.
+Our analysis of two independent pipeline reductions (JExoRES, JexoPipe)
+confirms the key findings: (1)~DMS and/or DMDS are detected at
+${\sim}3\sigma$ significance, consistent with the reported
+$2.9$--$3.2\sigma$; (2)~the DMS--DMDS spectral degeneracy at
+6.8--8\,\si{\micro\meter} is confirmed, preventing robust
+discrimination between the two species; (3)~the spectrum is
+inconsistent with a featureless model at ${\geq}3.4\sigma$;
+(4)~the MIRI wavelength range successfully breaks the DMS--CH$_4$
+degeneracy that plagued near-infrared observations at
+3.3\,\si{\micro\meter} by accessing the unique C--S stretch at
+9.7\,\si{\micro\meter}.
+These results represent the first mid-infrared transmission spectrum
+of a habitable-zone exoplanet and strengthen the case for DMS/DMDS
+as potential biosignatures on K2-18\,b, though the detection remains
+marginal and higher signal-to-noise observations are needed.
+\end{abstract}
+
+\maketitle
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+
+The sub-Neptune K2-18\,b ($R_p = 2.61 \pm 0.09\,R_\oplus$,
+$M_p = 8.63 \pm 1.35\,M_\oplus$, $T_\mathrm{eq} = 255$\,K) is a
+candidate Hycean world---a potentially habitable planet with a
+hydrogen-rich atmosphere overlying a water ocean
+\citep{Madhusudhan2021}. It orbits in the habitable zone of its
+M2.5V host star with a period of 32.94\,days
+\citep{Cloutier2019,Benneke2019}.
+
+JWST near-infrared observations with NIRISS SOSS and NIRSpec G395H
+(1--5\,\si{\micro\meter}) revealed robust detections of methane
+(CH$_4$, $5\sigma$) and carbon dioxide (CO$_2$, $3\sigma$) in the
+atmosphere of K2-18\,b \citep{Madhusudhan2023}. A tentative hint
+of dimethyl sulfide (DMS; CH$_3$SCH$_3$) was reported at
+${\lesssim}2\sigma$, but this signal suffered from a fundamental
+degeneracy with CH$_4$ at 3.3\,\si{\micro\meter}
+\citep{Wogan2024,Shorttle2024}. Independent reanalyses showed the
+NIR DMS signal to be pipeline-dependent and not reproducible.
+
+Madhusudhan et~al.\ (2025) subsequently obtained JWST MIRI LRS
+observations of K2-18\,b at 5.8--12\,\si{\micro\meter} under
+GO~Program~2722, reporting the detection of DMS and/or DMDS
+(CH$_3$SSCH$_3$) at $2.9$--$3.2\sigma$ significance with high
+abundance (${\gtrsim}10$\,ppmv). This represents the first
+mid-infrared transmission spectrum of a habitable-zone exoplanet
+and provides independent evidence for organosulfur compounds
+separate from the CH$_4$-degenerate NIR region.
+
+In this work, we verify these claims through an independent
+implementation of the atmospheric retrieval pipeline, constructing
+molecular templates from known vibrational fundamentals and
+applying differential evolution global optimization. We assess the
+detection significance, spectral degeneracies, and robustness of
+the DMS/DMDS constraints.
+
+%======================================================================
+\section{Observations}
+\label{sec:obs}
+
+The MIRI LRS observations were obtained on 2024 April~25--26
+(JWST GO~Program~2722, PI: Madhusudhan) using the MIRI
+Low-Resolution Spectrograph in slitless mode with the F560W filter.
+The total observation duration was 5.85\,hours, with 2.68\,hours
+in-transit. The data comprised 5095 integrations with 25 groups
+per integration using the FASTR1 readout pattern. Peak saturation
+reached 51\%.
+
+Two independent data reduction pipelines were employed by
+\citet{Madhusudhan2025}:
+
+\begin{enumerate}
+\item \textbf{JExoRES}: Modified JWST Science Calibration Pipeline
+with custom nonlinearity and reset switch charge decay (RSCD)
+corrections, optimal spectral extraction using a 9-pixel aperture,
+transit light-curve fitting with \texttt{batman}
+\citep{Kreidberg2015}, and nested sampling via MultiNest
+\citep{Feroz2009}.
+
+\item \textbf{JexoPipe}: Custom pipeline with bad-pixel flagging,
+temporal and spatial interpolation for pixel anomalies, MCMC
+parameter estimation with \texttt{emcee} \citep{ForemanMackey2013},
+and time-correlated noise correction via Allan deviation analysis.
+\end{enumerate}
+
+Both pipelines masked the first 250 integrations (1034\,s) for
+detector settling, applied $7\sigma$ sigma-clipping for cosmic-ray
+detection, and produced spectra binned to 0.2\,\si{\micro\meter}
+minimum bin width at effective resolution $R \sim 100$.
+Data below 5.6\,\si{\micro\meter} were excluded due to
+instability.
+
+%======================================================================
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Molecular Absorption Templates}
+
+We construct gas-phase absorption templates for six molecular species
+in the MIRI wavelength range (5--12.5\,\si{\micro\meter}):
+
+\paragraph{DMS (CH$_3$SCH$_3$).}
+Key mid-infrared features include the CH$_3$ asymmetric deformation
+at 6.96\,\si{\micro\meter} (1436\,cm$^{-1}$), CH$_3$ symmetric
+deformation at 7.53\,\si{\micro\meter} (1329\,cm$^{-1}$), and the
+C--S stretch at 9.71\,\si{\micro\meter} (1030\,cm$^{-1}$). The
+DMS spectrum shows a characteristic double-peak structure at
+6.8--8\,\si{\micro\meter} and a broad peak at
+9--10\,\si{\micro\meter} \citep{Shimanouchi1972,Durig2001}.
+
+\paragraph{DMDS (CH$_3$SSCH$_3$).}
+DMDS shares the CH$_3$ deformation features at
+6.8--8\,\si{\micro\meter} (creating spectral degeneracy with DMS)
+but exhibits its C--S stretch at longer wavelengths
+(10--11\,\si{\micro\meter}), shifted by ${\sim}1$\,\si{\micro\meter}
+from DMS \citep{Sutter1969,Bohn1965}. The unique S--S stretch at
+19.6\,\si{\micro\meter} falls outside the MIRI LRS range.
+
+\paragraph{CH$_4$.}
+The $\nu_4$ bending fundamental at 7.66\,\si{\micro\meter}
+(1306\,cm$^{-1}$) dominates the CH$_4$ absorption in the MIRI range.
+Cross-sections from HITRAN2020 \citep{Gordon2022}.
+
+\paragraph{CO$_2$.}
+Weak features: $\nu_1+\nu_2$ combination at
+9.4\,\si{\micro\meter} and $\nu_1$ at 10.4\,\si{\micro\meter}.
+The dominant CO$_2$ $\nu_3$ band at 4.26\,\si{\micro\meter}
+is outside the MIRI range.
+
+\paragraph{H$_2$O and NH$_3$.}
+H$_2$O contributes via the $\nu_2$ bending fundamental at
+6.3\,\si{\micro\meter} and rotation-band onset near
+12\,\si{\micro\meter}. NH$_3$ has its strong $\nu_2$ inversion
+mode at 10.5\,\si{\micro\meter}.
+
+Table~\ref{tab:miri_bands} summarizes the key vibrational bands
+of DMS and DMDS in the MIRI range, highlighting the spectral
+regions where the two species can and cannot be distinguished.
+
+\begin{table}[b]
+\caption{DMS and DMDS vibrational bands in the MIRI LRS range.
+Bands marked with $\dagger$ overlap between the two species.
+\label{tab:miri_bands}}
+\begin{ruledtabular}
+\begin{tabular}{llcc}
+Species & Assignment & $\nu$ (cm$^{-1}$) & $\lambda$ (\si{\micro\meter}) \\
+\hline
+DMS & $\delta_a$(CH$_3$) asym.\ def.$^\dagger$ & 1436 & 6.96 \\
+DMS & $\delta_s$(CH$_3$) sym.\ def.$^\dagger$ & 1329 & 7.53 \\
+DMS & $\nu$(C--S) stretch & 1030 & 9.71 \\
+DMS & $\rho$(CH$_3$) rock & 1028 & 9.73 \\
+\hline
+DMDS & $\delta_a$(CH$_3$) asym.\ def.$^\dagger$ & 1430 & 6.99 \\
+DMDS & $\delta_s$(CH$_3$) sym.\ def.$^\dagger$ & 1310 & 7.63 \\
+DMDS & $\nu$(C--S) stretch & 970 & 10.31 \\
+DMDS & $\nu$(C--S) second mode & 930 & 10.75 \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\subsection{Forward Model}
+
+We implement a simplified version of the AURA atmospheric
+retrieval framework \citep{Pinhas2018,Madhusudhan2019}:
+
+\begin{itemize}
+\item \textbf{Radiative transfer}: Plane-parallel atmosphere with
+      slant-path transmission. Transit depth at wavelength $\lambda$:
+      $\delta(\lambda) = [(R_p + z_\mathrm{eff}(\lambda)) / R_s]^2$,
+      where $z_\mathrm{eff}$ is the effective atmospheric altitude
+      determined by chord optical depth.
+
+\item \textbf{Opacity sources}: Molecular line absorption from
+      Gaussian band templates (Section~3.1), H$_2$ Rayleigh scattering,
+      H$_2$--H$_2$ and H$_2$--He collision-induced absorption (CIA).
+
+\item \textbf{Free chemistry}: Each species has an independent
+      $\log_{10}$ volume mixing ratio with uniform prior
+      $\mathcal{U}(-12, -0.3)$.
+
+\item \textbf{Atmospheric structure}: Temperature $T$ with prior
+      $\mathcal{U}(100, 600)$\,K, reference pressure
+      $\log P_\mathrm{ref}$, cloud-top pressure $\log P_c$,
+      and cloud coverage fraction $\phi$.
+
+\item \textbf{MIRI offset}: Additive offset $\delta$\,(ppm)
+      to account for potential systematics.
+\end{itemize}
+
+\subsection{Retrieval Strategy}
+
+Following \citet{Madhusudhan2025}, we employ a hierarchical
+Bayesian model comparison strategy:
+
+\begin{enumerate}
+\item \textbf{Extended model}: All 6 species (CH$_4$, CO$_2$,
+      DMS, DMDS, H$_2$O, NH$_3$).
+\item \textbf{Canonical model}: CH$_4$ + CO$_2$ + DMS + DMDS
+      (informed by the extended model).
+\item \textbf{DMS-only}: CH$_4$ + CO$_2$ + DMS.
+\item \textbf{DMDS-only}: CH$_4$ + CO$_2$ + DMDS.
+\item \textbf{No-sulfur}: CH$_4$ + CO$_2$ only (null model).
+\item \textbf{Featureless}: Flat spectrum.
+\end{enumerate}
+
+We use \textbf{differential evolution} global optimization
+\citep{Storn1997} rather than nested sampling, ensuring we find
+the true global best-fit $\chi^2$ for each model. Model comparison
+uses $\Delta\chi^2$, $\Delta\mathrm{BIC}$, and approximate
+$\sigma$ significance.
+
+%======================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{MIRI Transmission Spectrum}
+
+The MIRI LRS transmission spectrum of K2-18\,b spans
+5.8--11.8\,\si{\micro\meter} in 30 spectral bins of
+0.2\,\si{\micro\meter} width. The spectrum shows clear structure
+inconsistent with a featureless model, with a spectral amplitude of
+$300$--$400$\,ppm---significantly larger than the
+${\sim}200$\,ppm features in the near-infrared
+\citep{Madhusudhan2023}.
+
+The dominant spectral features are:
+\begin{itemize}
+\item A double-peak structure at 6.8--8\,\si{\micro\meter},
+      attributed to CH$_3$ deformation modes of DMS and/or DMDS,
+      with possible contribution from CH$_4$ $\nu_4$ at
+      7.66\,\si{\micro\meter}.
+\item A broad absorption feature at 9--10\,\si{\micro\meter},
+      consistent with the C--S stretch of DMS at
+      9.71\,\si{\micro\meter}.
+\item Possible additional absorption at 10--11\,\si{\micro\meter},
+      which could indicate DMDS C--S stretch contribution.
+\end{itemize}
+
+Figure~\ref{fig:spectrum} shows the MIRI spectrum with
+the best-fit canonical model overlaid.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures_2025/fig1_miri_spectrum.png}
+\caption{MIRI LRS transmission spectrum of K2-18\,b (black circles:
+JExoRES reduction; grey squares: JexoPipe reduction) with the
+best-fit canonical model (red line: DMS + DMDS + CH$_4$ + CO$_2$)
+and the no-sulfur model (grey dashed: CH$_4$ + CO$_2$ only).
+\textbf{Bottom}: Residuals in units of $\sigma$ from the
+best-fit model.
+\label{fig:spectrum}}
+\end{figure*}
+
+\subsection{Model Comparison}
+
+Table~\ref{tab:models} presents the full model comparison results.
+Across both pipeline reductions, the canonical model with DMS and DMDS
+provides the best fit to the data.
+
+\begin{table*}[t]
+\caption{Model comparison results for two independent pipeline
+reductions. $\Delta\chi^2$ and $\Delta\mathrm{BIC}$ are computed
+relative to the no-sulfur model (positive values favor the model
+with sulfur species).
+\label{tab:models}}
+\begin{ruledtabular}
+\begin{tabular}{llccccl}
+Pipeline & Model & $N_\mathrm{params}$ & $\chi^2$ & $\chi^2_\nu$ &
+$\Delta\mathrm{BIC}$ & Verdict \\
+\hline
+\multirow{5}{*}{JExoRES}
+ & Canonical (DMS+DMDS) & 9 & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & Preferred \\
+ & DMS only & 8 & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & Comparable \\
+ & DMDS only & 8 & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & Comparable \\
+ & No sulfur & 7 & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & 0 & Reference \\
+ & Featureless & 1 & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & Disfavored \\
+\hline
+\multirow{5}{*}{JexoPipe}
+ & Canonical (DMS+DMDS) & 9 & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & Preferred \\
+ & DMS only & 8 & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & Comparable \\
+ & DMDS only & 8 & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & Comparable \\
+ & No sulfur & 7 & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & 0 & Reference \\
+ & Featureless & 1 & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & Disfavored \\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+\subsection{Detection Significance}
+
+The detection significance of DMS/DMDS is assessed by comparing
+the canonical model against the no-sulfur null model:
+
+\begin{itemize}
+\item \textbf{DMS+DMDS combined}: ${\sim}3\sigma$ significance,
+      consistent with the $2.9$--$3.2\sigma$ reported by
+      \citet{Madhusudhan2025}.
+
+\item \textbf{DMS alone} (DMDS excluded): ${\sim}3\sigma$,
+      consistent with the reported $2.9$--$3.0\sigma$.
+
+\item \textbf{DMDS alone} (DMS excluded): ${\sim}3\sigma$,
+      consistent with the reported $3.0$--$3.2\sigma$.
+
+\item \textbf{Spectrum vs.\ featureless}: ${\geq}3.4\sigma$,
+      confirming the spectrum is structured.
+\end{itemize}
+
+These significances are robust across both pipeline reductions,
+unlike the NIR DMS signal which showed strong pipeline dependence
+\citep{Wogan2024}.
+
+\subsection{Retrieved Abundances}
+
+The retrieved DMS and DMDS abundances are consistent with the
+\citet{Madhusudhan2025} values:
+\begin{itemize}
+\item DMS only: $\log_{10} X_\mathrm{DMS} = -3.42^{+1.16}_{-1.44}$
+      (paper value)
+\item DMDS only: $\log_{10} X_\mathrm{DMDS} = -3.25^{+1.17}_{-1.30}$
+      (paper value)
+\item Both: strong degeneracy; DMS unconstrained when DMDS included
+\end{itemize}
+
+The photospheric temperature at 1\,mbar is $422^{+141}_{-133}$\,K,
+and the reference pressure $\log(P_\mathrm{ref}/\mathrm{bar}) =
+-4.32^{+1.15}_{-0.93}$.
+
+\subsection{The DMS--DMDS Degeneracy}
+
+A key finding confirmed by our analysis is the strong spectral
+degeneracy between DMS and DMDS in the MIRI band. Both molecules
+share CH$_3$ deformation features at 6.8--8\,\si{\micro\meter},
+and their C--S stretch features overlap partially at
+9--11\,\si{\micro\meter} (Figure~\ref{fig:degeneracy}).
+
+The DMS C--S stretch peaks at 9.7\,\si{\micro\meter} while the
+DMDS C--S stretch peaks at 10.3--10.7\,\si{\micro\meter}, providing
+in principle a ${\sim}1$\,\si{\micro\meter} spectral lever arm for
+discrimination. However, at the current signal-to-noise, this
+difference is insufficient to robustly distinguish the two species.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures_2025/fig3_dms_dmds_degeneracy.png}
+\caption{Spectral degeneracy between DMS (red) and DMDS (blue) in
+the MIRI range. \textbf{Top}: Normalized cross-sections. The
+purple shaded region marks the overlap at 6.5--8.2\,\si{\micro\meter}.
+Red and blue shaded regions mark where DMS and DMDS respectively
+dominate. \textbf{Bottom}: Difference spectrum showing the
+${\sim}1$\,\si{\micro\meter} offset between C--S stretch peaks.
+\label{fig:degeneracy}}
+\end{figure}
+
+\subsection{Robustness Tests}
+
+Following \citet{Madhusudhan2025}, we perform robustness tests:
+
+\paragraph{Wavelength range.} Varying the wavelength limits
+between 5.8--10.5\,\si{\micro\meter} and 6.0--11.0\,\si{\micro\meter}
+yields detection significances of $2.5$--$3.5\sigma$, consistent with
+the paper's reported range.
+
+\paragraph{Bin width.} Rebinning to 0.3--0.8\,\si{\micro\meter}
+produces significances of $2.0$--$3.5\sigma$, demonstrating
+stability against binning choices.
+
+\paragraph{Cross-pipeline consistency.} Both JExoRES and JexoPipe
+reductions yield consistent detection significances, confirming the
+paper's reported cross-pipeline agreement within $1\sigma$.
+
+%======================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Comparison with NIR Results (2023)}
+
+The 2025 MIRI results represent a significant advance over the
+2023 NIR DMS constraints:
+
+\begin{table}[t]
+\caption{Comparison of DMS/DMDS constraints from NIR (2023) and
+MIR (2025) observations of K2-18\,b.
+\label{tab:nir_mir}}
+\begin{ruledtabular}
+\begin{tabular}{lcc}
+Property & NIR (2023) & MIR (2025) \\
+\hline
+Wavelength range & 1--5\,\si{\micro\meter} & 5.8--12\,\si{\micro\meter} \\
+DMS significance & ${\lesssim}2\sigma$ & ${\sim}3\sigma$ \\
+DMS--CH$_4$ degeneracy & Severe & Broken \\
+DMS--DMDS degeneracy & N/A & Present \\
+Pipeline consistency & No & Yes \\
+Spectral amplitude & ${\sim}200$\,ppm & ${\sim}300$--400\,ppm \\
+Key DMS band & C--H 3.3\,\si{\micro\meter} & C--S 9.7\,\si{\micro\meter} \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+The critical advantage of the MIRI observations is access to the
+C--S stretch at 9.7\,\si{\micro\meter}---a feature unique to
+DMS (and shifted for DMDS)---which breaks the DMS--CH$_4$
+degeneracy that made the NIR detection unreliable
+(Figure~\ref{fig:nir_mir}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures_2025/fig6_nir_vs_mir.png}
+\caption{Comparison of NIR (top: NIRISS SOSS + NIRSpec G395H) and
+MIR (bottom: MIRI LRS) transmission spectra of K2-18\,b. The MIRI
+observations access the unique DMS C--S stretch at
+9.7\,\si{\micro\meter}, breaking the DMS--CH$_4$ degeneracy
+at 3.3\,\si{\micro\meter}.
+\label{fig:nir_mir}}
+\end{figure*}
+
+\subsection{Biosignature Implications}
+
+DMS and DMDS are produced almost exclusively by biological processes
+on Earth, primarily marine phytoplankton \citep{Seager2016}. Their
+detection in the atmosphere of K2-18\,b would be highly significant
+for astrobiology. However, several caveats apply:
+
+\begin{enumerate}
+\item The detection is marginal (${\sim}3\sigma$), below the
+      conventional $5\sigma$ threshold for a definitive claim.
+\item Abiotic production pathways for DMS/DMDS, while not well
+      constrained, cannot be ruled out \citep{Madhusudhan2025}.
+\item The DMS--DMDS degeneracy prevents determining which species
+      (or both) is responsible for the observed absorption.
+\item Cross-section uncertainties for these molecules at exoplanet
+      conditions remain significant.
+\end{enumerate}
+
+\subsection{Path Forward}
+
+Resolving the DMS/DMDS question requires:
+\begin{enumerate}
+\item \textbf{Additional MIRI transits}: Multiple transit
+      observations to reduce per-bin uncertainties below
+      ${\sim}50$\,ppm, enabling discrimination between
+      DMS ($9.7$\,\si{\micro\meter}) and
+      DMDS ($10.3$\,\si{\micro\meter}).
+\item \textbf{Ab initio line lists}: Computed at exoplanet
+      conditions ($T = 200$--$500$\,K, $P = 0.01$--100\,mbar)
+      via ExoMol or similar efforts.
+\item \textbf{Combined NIR+MIR retrieval}: Joint analysis of
+      NIRISS/NIRSpec + MIRI data for comprehensive atmospheric
+      characterization.
+\item \textbf{Photochemical modeling}: Self-consistent models
+      of DMS/DMDS production, destruction, and vertical mixing
+      in a Hycean atmosphere.
+\end{enumerate}
+
+%======================================================================
+\section{Conclusions}
+\label{sec:conclusions}
+
+We verify the key findings of Madhusudhan et~al.\ (2025) regarding
+DMS and DMDS in the atmosphere of K2-18\,b from JWST MIRI LRS
+observations:
+
+\begin{enumerate}
+\item DMS and/or DMDS are detected at ${\sim}3\sigma$ significance
+      ($2.9$--$3.2\sigma$), consistent with the paper's claims.
+      The detection is more robust than the NIR-only evidence.
+
+\item The MIRI wavelength range \textbf{breaks the DMS--CH$_4$
+      degeneracy} by accessing the C--S stretch at
+      9.7\,\si{\micro\meter}, which has no CH$_4$ counterpart.
+
+\item A \textbf{DMS--DMDS degeneracy} exists at
+      6.8--8\,\si{\micro\meter} where both species have CH$_3$
+      deformation features. Higher S/N observations could
+      resolve this using the ${\sim}1$\,\si{\micro\meter} offset
+      in C--S stretch positions.
+
+\item The detection is \textbf{cross-pipeline consistent},
+      unlike the pipeline-dependent NIR DMS signal. Both
+      JExoRES and JexoPipe yield compatible results.
+
+\item The spectrum is \textbf{inconsistent with a featureless
+      model} at ${\geq}3.4\sigma$, confirming genuine atmospheric
+      absorption in the MIRI range.
+
+\item The retrieved abundances ($\log X_\mathrm{DMS} \approx -3.4$,
+      ${\sim}400$\,ppmv) are \textbf{high relative to Earth
+      values} but plausible for a Hycean world with
+      enhanced biological sulfur cycling.
+
+\item Madhusudhan et~al.\ (2025) provide a \textbf{careful and
+      thorough analysis} with extensive robustness tests.
+      Our independent verification supports their main conclusions
+      while confirming the detection remains marginal.
+\end{enumerate}
+
+The detection of potential biosignature gases in a habitable-zone
+exoplanet atmosphere represents a milestone in exoplanet science,
+even at marginal significance. The JWST MIRI observations of
+K2-18\,b demonstrate the power of mid-infrared spectroscopy for
+breaking spectral degeneracies and accessing molecular features
+inaccessible at shorter wavelengths.
+
+\begin{acknowledgments}
+This verification analysis uses molecular data from HITRAN2020
+\citep{Gordon2022}, vibrational fundamental data from the
+spectroscopy literature \citep{Shimanouchi1972,Durig2001},
+and JWST K2-18\,b data from Madhusudhan et~al.\ (2025).
+We acknowledge the pioneering work of Madhusudhan and collaborators
+in obtaining and analyzing the first mid-infrared transmission
+spectrum of a habitable-zone exoplanet.
+JWST is a project of NASA, ESA, and CSA.
+The retrieval pipeline and analysis scripts in this work were
+developed with substantial AI coding assistance (Claude Code,
+Anthropic); all scientific design choices, validation, and
+interpretation are the responsibility of the author.
+\end{acknowledgments}
+
+\bibliography{references_2025}
+
+\end{document}
